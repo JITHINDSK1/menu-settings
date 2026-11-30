@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { execFile } = require('node:child_process');
 const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.jpg': 'image/jpeg',
-  '.webp': 'image/webp', '.avif': 'image/avif', '.ttf': 'font/ttf', '.mp4': 'video/mp4', '.webm': 'video/webm' };
+  '.webp': 'image/webp', '.avif': 'image/avif', '.ttf': 'font/ttf', '.mp4': 'video/mp4', '.m4a': 'audio/mp4', '.webm': 'video/webm' };
 const port = 4176;
 const url = 'http://127.0.0.1:' + port + '/';
 const openBrowser = () => execFile('rundll32.exe', ['url.dll,FileProtocolHandler', url]);

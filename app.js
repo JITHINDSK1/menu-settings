@@ -35,14 +35,12 @@ function tick() {
 }
 function rows() { return Object.values(categories[category]).flat(); }
 function openScene(next) {
-  if (scene === 'settings' && next === 'home' && intro.suspended) next = 'intro';
-  if (scene === 'intro') {
-    if (next === 'settings') intro.pause();
-    else intro.stop();
-  }
+  if (scene === 'intro' || scene === 'completion') intro.stop();
   scene = next;
+  document.body.classList.toggle('video-lock', next === 'intro' || next === 'completion');
   document.querySelectorAll('main > section').forEach(el => { el.hidden = el.id !== next; });
-  if (next === 'intro') return intro.suspended ? intro.resume() : intro.show();
+  if (next === 'intro') return intro.show('first');
+  if (next === 'completion') return intro.show('completion');
   if (next === 'settings') { renderCategory(); focusRow(); }
   else if (next === 'setup') { updateSetup(); $('larger').focus(); }
   else if (next === 'gallery') { updateGallery(); $('nextImage').focus(); }
@@ -193,7 +191,6 @@ for (const name of names) {
 document.querySelectorAll('[data-open]').forEach(btn => btn.onclick = () => openScene(btn.dataset.open));
 $('prevTab').onclick = () => tabStep(-1); $('nextTab').onclick = () => tabStep(1);
 $('previousImage').onclick = () => moveImage(-1); $('nextImage').onclick = () => moveImage(1);
-$('replay').onclick = () => openScene('intro');
 $('larger').onclick = () => change(definitions.get('UI Text Size'), 1);
 $('smaller').onclick = () => change(definitions.get('UI Text Size'), -1);
 $('resetOne').onclick = () => { const row = definitions.get(selected); change(row, 0, row.initial); focusRow(); };
@@ -220,7 +217,7 @@ document.addEventListener('keydown', event => {
   const key = event.key;
   if (key === 'Escape') {
     event.preventDefault();
-    return openScene(({intro:'settings', settings:'home', home:'settings', setup:'home', finish:'setup', gallery:'home'})[scene]);
+    return openScene(({intro:'settings', completion:'home', settings:'home', home:'settings', setup:'home', finish:'setup', gallery:'home'})[scene]);
   }
   if (scene === 'settings') {
     if (['q','e','PageUp','PageDown'].includes(key)) { event.preventDefault(); return tabStep(key === 'q' || key === 'PageUp' ? -1 : 1); }
@@ -239,4 +236,4 @@ document.addEventListener('keydown', event => {
   }
 });
 persist();
-intro.show();
+intro.show('first');

@@ -1,93 +1,90 @@
 const intro = (() => {
-  const scene = document.getElementById('intro');
-  const cover = document.getElementById('cover');
-  const film = document.getElementById('film');
-  const sound = document.getElementById('intro-sound');
-  let video, coverTimer, actionsTimer, suspended = false;
-
-  function showActions() {
-    clearTimeout(actionsTimer);
-    scene.classList.add('show-actions');
-    if (video && !video.paused) {
-      actionsTimer = setTimeout(() => scene.classList.remove('show-actions'), 2200);
-    }
-  }
+  const stages = {
+    first: {
+      scene: document.getElementById('intro'),
+      film: document.getElementById('film'),
+      cover: document.getElementById('cover'),
+      source: 'assets/intro-1080p.mp4',
+      next: 'setup',
+    },
+    completion: {
+      scene: document.getElementById('completion'),
+      film: document.getElementById('completionFilm'),
+      cover: document.getElementById('completionCover'),
+      source: 'assets/completion-1080p.mp4',
+      audio: 'assets/completion-audio.m4a',
+      cutoff: 5 * 60 + 16,
+      next: 'home',
+    },
+  };
+  let current, video, soundtrack, timer, attempt = 0;
 
   function stop() {
-    clearTimeout(coverTimer);
-    clearTimeout(actionsTimer);
-    suspended = false;
+    attempt++;
+    clearTimeout(timer);
     if (video) {
-      video.onended = video.onplaying = video.onerror = null;
+      video.onplaying = video.ontimeupdate = video.onended = video.onerror = null;
       video.pause();
       video.removeAttribute('src');
       video.load();
       video.remove();
       video = null;
     }
-    scene.classList.remove('playing', 'show-actions');
+    if (soundtrack) {
+      soundtrack.pause();
+      soundtrack.removeAttribute('src');
+      soundtrack.load();
+      soundtrack = null;
+    }
+    current?.film.replaceChildren();
   }
 
-  function play() {
-    clearTimeout(coverTimer);
-    const current = video;
-    current.volume = getValue('Master Volume') / 100;
-    sound.textContent = current.muted ? 'Enable sound' : 'Mute sound';
-    current.play().catch(error => {
-      if (video !== current || suspended || error.name === 'AbortError') return;
-      sound.textContent = 'Play intro';
-      showActions();
-    });
+  function advance(id) {
+    if (id !== attempt || !current) return;
+    openScene(current.next);
   }
 
-  async function show() {
-    stop();
-    cover.hidden = false;
-    const current = document.createElement('video');
-    video = current;
-    current.playsInline = true;
-    current.disablePictureInPicture = true;
-    current.preload = 'auto';
-    current.muted = true;
-    current.src = 'assets/opening-titles.webm';
-    sound.textContent = 'Enable sound';
-    current.onplaying = () => {
-      if (video !== current || suspended) return;
-      cover.hidden = true;
-      scene.classList.add('playing');
-      scene.classList.remove('show-actions');
-    };
-    current.onended = () => openScene('home');
-    current.onerror = () => {
-      sound.textContent = 'Retry intro';
-      showActions();
-    };
-    film.replaceChildren(current);
-    await cover.querySelector('img').decode().catch(() => {});
-    if (video === current && !suspended && current.paused && !current.error) {
-      coverTimer = setTimeout(play, 2200);
+  function start(id) {
+    if (id !== attempt || !video) return;
+    video.play().catch(() => { video.muted = true; return video.play(); }).catch(() => {});
+    if (soundtrack) {
+      soundtrack.currentTime = video.currentTime;
+      soundtrack.play().catch(() => { soundtrack.muted = true; return soundtrack.play(); }).catch(() => {});
     }
   }
 
-  function pause() {
-    clearTimeout(coverTimer);
-    clearTimeout(actionsTimer);
-    suspended = true;
-    video?.pause();
+  async function show(stageName) {
+    stop();
+    current = stages[stageName];
+    const id = attempt;
+    document.body.classList.add('video-lock');
+    current.cover.hidden = false;
+    const element = document.createElement('video');
+    video = element;
+    element.playsInline = true;
+    element.disablePictureInPicture = true;
+    element.controls = false;
+    element.preload = 'auto';
+    element.muted = false;
+    element.src = current.source;
+    element.onplaying = () => { if (id === attempt) current.cover.hidden = true; };
+    element.ontimeupdate = () => {
+      if (id === attempt && current.cutoff && element.currentTime >= current.cutoff) advance(id);
+    };
+    element.onended = () => advance(id);
+    element.onerror = () => { if (id === attempt) document.body.classList.remove('video-lock'); };
+    current.film.replaceChildren(element);
+    if (current.audio) {
+      soundtrack = document.createElement('audio');
+      soundtrack.preload = 'auto';
+      soundtrack.src = current.audio;
+      soundtrack.volume = getValue('Master Volume') / 100;
+      soundtrack.load();
+    }
+    element.load(); // Preload the local 1080p video while cover art remains visible.
+    await current.cover.querySelector('img').decode().catch(() => {});
+    if (id === attempt) timer = setTimeout(() => start(id), 900);
   }
 
-  function resume() {
-    suspended = false;
-    play();
-  }
-
-  cover.onclick = () => { video.muted = false; play(); };
-  sound.onclick = () => {
-    if (video.error) video.load();
-    video.muted = video.paused ? false : !video.muted;
-    play();
-  };
-  scene.addEventListener('pointermove', showActions);
-  scene.addEventListener('pointerdown', showActions);
-  return { show, stop, pause, resume, get suspended() { return suspended; } };
+  return { show, stop };
 })();
