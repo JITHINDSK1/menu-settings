@@ -4,60 +4,41 @@ const intro = (() => {
   const film = document.getElementById('film');
   const notice = document.getElementById('notice');
   const retry = document.getElementById('retry');
-  let apiRequest, player, localVideo, running = false, withSound = false;
-  let attempt = 0, timer, watchdog, resumeAt = 0;
-
-  function loadAPI() {
-    if (window.YT?.Player) return Promise.resolve(window.YT);
-    if (!apiRequest) {
-      apiRequest = new Promise((resolve, reject) => {
-        const script = document.createElement('script');
-        window.onYouTubeIframeAPIReady = () => resolve(window.YT);
-        script.src = 'https://www.youtube.com/iframe_api';
-        script.onerror = () => { apiRequest = null; script.remove(); reject(new Error('YouTube unavailable')); };
-        document.head.append(script);
-      });
-    }
-    return apiRequest;
-  }
+  let video, timer, attempt = 0;
 
   function stop() {
     attempt++;
     clearTimeout(timer);
-    clearTimeout(watchdog);
-    if (player) { player.destroy(); player = null; }
-    if (localVideo) { localVideo.pause(); localVideo.removeAttribute('src'); localVideo.load(); localVideo = null; }
-    film.replaceChildren();
-    running = false;
+    if (video) {
+      video.pause();
+      video.removeAttribute('src');
+      video.load();
+      video.remove();
+      video = null;
+    }
   }
 
-  function reveal() {
-    cover.hidden = true;
+  function start(sound) {
+    stop();
+    const id = attempt;
     notice.hidden = true;
-    scene.classList.add('playing');
-    clearTimeout(watchdog);
-  }
-
-  function fallback(id) {
-    if (id !== attempt || localVideo) return;
-    resumeAt = player?.getCurrentTime?.() || 0;
-    const localId = ++attempt;
-    clearTimeout(watchdog);
-    if (player) { player.destroy(); player = null; }
-    const video = document.createElement('video');
-    localVideo = video;
+    video = document.createElement('video');
     video.playsInline = true;
     video.disablePictureInPicture = true;
     video.controls = false;
-    video.muted = !withSound;
+    video.muted = !sound;
     video.volume = getValue('Master Volume') / 100;
     video.src = 'assets/intro-1080p.mp4';
     film.replaceChildren(video);
-    video.onloadedmetadata = () => { if (resumeAt > 0 && resumeAt < video.duration) video.currentTime = resumeAt; };
-    video.onplaying = () => { if (localId === attempt) reveal(); };
-    video.onended = () => { if (localId === attempt) openScene('settings'); };
+    video.onplaying = () => {
+      if (id !== attempt) return;
+      cover.hidden = true;
+      notice.hidden = true;
+      scene.classList.add('playing');
+    };
+    video.onended = () => { if (id === attempt) openScene('settings'); };
     function prompt(message) {
-      if (localId !== attempt) return;
+      if (id !== attempt) return;
       scene.classList.remove('playing');
       cover.hidden = true;
       notice.hidden = false;
@@ -65,47 +46,8 @@ const intro = (() => {
       retry.focus();
     }
     video.onerror = () => prompt('The intro could not load');
-    video.play().catch(() => prompt('Press play to start the intro'));
-  }
-
-  async function start(sound) {
-    stop();
-    const id = attempt;
-    running = true;
-    withSound = sound;
-    notice.hidden = true;
-    if (location.protocol === 'file:') return fallback(id);
-    watchdog = setTimeout(() => fallback(id), 6500);
-    try {
-      const yt = await loadAPI();
-      if (id !== attempt) return;
-      const mount = document.createElement('div');
-      film.replaceChildren(mount);
-      player = new yt.Player(mount, {
-        host: 'https://www.youtube.com', width: '100%', height: '100%', videoId: 'OEuYdv4-yqI',
-        playerVars: { origin: location.origin, autoplay: 0, controls: 0, fs: 0, disablekb: 1, playsinline: 1, rel: 0 },
-        events: {
-          onReady(event) {
-            if (id !== attempt) return;
-            event.target.setVolume(getValue('Master Volume'));
-            if (withSound) event.target.unMute(); else event.target.mute();
-            event.target.playVideo();
-          },
-          onStateChange(event) {
-            if (id !== attempt) return;
-            if (event.data === yt.PlayerState.PLAYING) reveal();
-            if (event.data === yt.PlayerState.ENDED) openScene('settings');
-            if (event.data === yt.PlayerState.BUFFERING) {
-              clearTimeout(watchdog);
-              watchdog = setTimeout(() => fallback(id), 6500);
-            }
-          },
-          onAutoplayBlocked: () => fallback(id), onError: () => fallback(id)
-        }
-      });
-      player.getIframe().title = 'GTA 6 Intro Screen';
-      player.getIframe().tabIndex = -1;
-    } catch { fallback(id); }
+    video.play().catch(error => prompt(error.name === 'NotAllowedError'
+      ? 'Press play to start the intro' : 'The intro could not load'));
   }
 
   async function show() {
@@ -114,11 +56,10 @@ const intro = (() => {
     scene.classList.remove('playing');
     cover.hidden = false;
     notice.hidden = true;
-    if (location.protocol !== 'file:') loadAPI().catch(() => {});
     await cover.querySelector('img').decode().catch(() => {});
     if (id === attempt) timer = setTimeout(() => start(false), 2200);
   }
-  cover.onclick = () => { if (!running) start(true); else { withSound = true; player?.unMute?.(); if (localVideo) localVideo.muted = false; } };
+  cover.onclick = () => { if (video) video.muted = false; else start(true); };
   retry.onclick = () => start(true);
   return { show, stop };
 })();
