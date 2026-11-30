@@ -47,6 +47,7 @@ function rows() { return Object.values(categories[category]).flat(); }
 function openScene(next) {
   if (scene === 'intro' || scene === 'completion') intro.stop();
   scene = next;
+  document.body.classList.toggle('video-lock', next === 'intro' || next === 'completion');
   document.querySelectorAll('main > section').forEach(el => { el.hidden = el.id !== next; });
   if (next === 'intro') return intro.show('first');
   if (next === 'completion') return intro.show('completion');

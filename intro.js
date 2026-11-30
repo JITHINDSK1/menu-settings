@@ -102,6 +102,7 @@ const intro = (() => {
     stop();
     current = stages[stageName];
     const id = attempt;
+    document.body.classList.add('video-lock');
     current.scene.classList.remove('playing');
     current.cover.hidden = false;
     loadAPI().catch(() => {}); // Loads YouTube while the artwork is on screen.
