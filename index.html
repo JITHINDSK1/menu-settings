@@ -1,139 +1,50 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#1d0e28" />
-    <title>Grand Theft Auto VI — Settings</title>
-    <link rel="stylesheet" href="styles.css" />
-  </head>
-  <body>
-    <main id="app">
-      <section class="splash" id="splash" aria-label="Grand Theft Auto VI intro">
-        <img src="Official_Cover_Art_landscape.jpg" alt="Grand Theft Auto VI cover art" />
-      </section>
-
-      <section class="trailer preloading" id="trailer" aria-label="Grand Theft Auto VI trailer">
-        <div id="trailerPlayer"></div>
-      </section>
-
-      <section class="menu hidden" id="menu" aria-label="Grand Theft Auto VI settings menu">
-        <header class="menu-bar">
-          <button class="brand" data-page="home" aria-label="Return to home"><span>GRAND THEFT AUTO</span><b>VI</b></button>
-          <nav class="site-nav" aria-label="Menu navigation">
-            <button class="site-button active" data-page="home">HOME</button>
-            <button class="site-button" data-page="settings">SETTINGS</button>
-            <button class="site-button" data-page="gallery">GALLERY</button>
-          </nav>
-        </header>
-
-        <section class="page home-page active" data-view="home">
-          <div class="home-art"></div>
-          <div class="home-copy">
-            <p class="eyebrow">WELCOME TO LEONIDA</p>
-            <h1>THE CITY<br />IS YOURS</h1>
-            <p>Set up the experience, then get ready for Vice City.</p>
-            <div class="home-actions">
-              <button class="action-button" data-page="settings">OPEN SETTINGS <span>→</span></button>
-              <button class="secondary-button" id="watchAgain">WATCH TRAILER</button>
-            </div>
-          </div>
-        </section>
-
-        <section class="page settings-page" data-view="settings">
-          <div class="game-settings">
-            <div class="settings-topline">
-              <h1>SETTINGS</h1>
-              <span class="shoulder-hint">L1 / R1&nbsp;&nbsp; CHANGE CATEGORY</span>
-            </div>
-            <nav class="category-tabs" aria-label="Settings categories">
-              <button class="category-tab" data-settings="control-scheme">CONTROL SCHEME</button>
-              <button class="category-tab" data-settings="controller">CONTROLLER</button>
-              <button class="category-tab" data-settings="gameplay">GAMEPLAY</button>
-              <button class="category-tab" data-settings="display">DISPLAY</button>
-              <button class="category-tab active" data-settings="ui">UI</button>
-              <button class="category-tab" data-settings="camera">CAMERA</button>
-              <button class="category-tab" data-settings="audio">AUDIO</button>
-              <button class="category-tab" data-settings="accessibility">ACCESSIBILITY</button>
-            </nav>
-
-            <div class="settings-window">
-              <article class="settings-pane" data-settings-pane="control-scheme">
-                <h2>CONTROL SCHEME</h2>
-                <button class="option-row selectable" data-options="Classic|Standard|Alternate"><span>On Foot Controls</span><strong>Classic</strong><i>‹</i><i>›</i></button>
-                <button class="option-row selectable" data-options="Classic|FPS|Alternate"><span>Vehicle Controls</span><strong>Classic</strong><i>‹</i><i>›</i></button>
-                <button class="option-row selectable" data-options="On|Off"><span>Invert Look</span><strong>Off</strong><i>‹</i><i>›</i></button>
-              </article>
-              <article class="settings-pane" data-settings-pane="controller">
-                <h2>CONTROLLER</h2>
-                <button class="option-row selectable" data-options="Normal|Inverted"><span>Look Axis</span><strong>Normal</strong><i>‹</i><i>›</i></button>
-                <label class="option-row"><span>Look Sensitivity</span><input type="range" min="0" max="10" value="6" aria-label="Look sensitivity" /></label>
-                <button class="option-row toggle-row"><span>Controller Vibration</span><strong>On</strong><b class="switch on"><em></em></b></button>
-                <label class="option-row"><span>Dead Zone</span><input type="range" min="0" max="20" value="8" aria-label="Dead zone" /></label>
-              </article>
-              <article class="settings-pane" data-settings-pane="gameplay">
-                <h2>GAMEPLAY</h2>
-                <button class="option-row selectable" data-options="L3|Hold X|Tap X"><span>Sprint</span><strong>L3</strong><i>‹</i><i>›</i></button>
-                <button class="option-row toggle-row"><span>Weapon Wheel Slow Motion</span><strong>On</strong><b class="switch on"><em></em></b></button>
-                <button class="option-row toggle-row"><span>Auto Center Camera</span><strong>On</strong><b class="switch on"><em></em></b></button>
-                <button class="option-row selectable" data-options="Normal|Hard|Free Aim"><span>Targeting Mode</span><strong>Normal</strong><i>‹</i><i>›</i></button>
-              </article>
-              <article class="settings-pane" data-settings-pane="display">
-                <h2>DISPLAY</h2>
-                <label class="option-row"><span>Brightness</span><input type="range" min="0" max="100" value="55" aria-label="Brightness" /></label>
-                <button class="option-row toggle-row"><span>HDR</span><strong>On</strong><b class="switch on"><em></em></b></button>
-                <button class="option-row selectable" data-options="Full|Safe|Hidden"><span>Safe Zone</span><strong>Full</strong><i>‹</i><i>›</i></button>
-                <button class="option-row toggle-row"><span>Kill Effects</span><strong>On</strong><b class="switch on"><em></em></b></button>
-              </article>
-              <article class="settings-pane active" data-settings-pane="ui">
-                <h2>NAVIGATION</h2>
-                <button class="option-row selectable is-selected" data-options="Dynamic|Expanded|Off"><span>Minimap</span><strong>Dynamic</strong><i>‹</i><i>›</i></button>
-                <button class="option-row selectable" data-options="Default|Large"><span>Minimap Size</span><strong>Default</strong><i>‹</i><i>›</i></button>
-                <button class="option-row selectable" data-options="On|Off"><span>Compass</span><strong>Off</strong><i>‹</i><i>›</i></button>
-                <button class="option-row toggle-row"><span>GPS Route</span><strong>On</strong><b class="switch on"><em></em></b></button>
-                <button class="option-row selectable" data-options="On|Dynamic|Off"><span>GPS Turn Indicators</span><strong>On</strong><i>‹</i><i>›</i></button>
-                <button class="option-row selectable" data-options="On|Minimal|Off"><span>In-World Markers</span><strong>On</strong><i>‹</i><i>›</i></button>
-                <h2 class="section-title">SUBTITLES &amp; CAPTIONS</h2>
-                <button class="option-row selectable" data-options="Off|Mission Only|On"><span>Subtitles</span><strong>Mission Only</strong><i>‹</i><i>›</i></button>
-                <button class="option-row selectable" data-options="Off|On"><span>Closed Captions</span><strong>Off</strong><i>‹</i><i>›</i></button>
-                <button class="option-row selectable" data-options="Small|Medium|Large"><span>Size</span><strong>Small</strong><i>‹</i><i>›</i></button>
-                <button class="option-row toggle-row"><span>Speaker Names</span><strong>Off</strong><b class="switch"><em></em></b></button>
-              </article>
-              <article class="settings-pane" data-settings-pane="camera">
-                <h2>CAMERA</h2>
-                <button class="option-row toggle-row"><span>First Person Aim</span><strong>Off</strong><b class="switch"><em></em></b></button>
-                <button class="option-row toggle-row"><span>Vehicle Camera Auto Center</span><strong>On</strong><b class="switch on"><em></em></b></button>
-                <label class="option-row"><span>Third Person Field of View</span><input type="range" min="0" max="10" value="5" aria-label="Third person field of view" /></label>
-              </article>
-              <article class="settings-pane" data-settings-pane="audio">
-                <h2>AUDIO</h2>
-                <label class="option-row"><span>Music Volume</span><input type="range" min="0" max="100" value="80" aria-label="Music volume" /></label>
-                <label class="option-row"><span>Effects Volume</span><input type="range" min="0" max="100" value="90" aria-label="Effects volume" /></label>
-                <button class="option-row toggle-row"><span>Subtitles</span><strong>On</strong><b class="switch on"><em></em></b></button>
-              </article>
-              <article class="settings-pane" data-settings-pane="accessibility">
-                <h2>ACCESSIBILITY</h2>
-                <button class="option-row selectable" data-options="Small|Medium|Large|Extra Large"><span>UI Text Size</span><strong>Large</strong><i>‹</i><i>›</i></button>
-                <button class="option-row selectable" data-options="Off|Low|High"><span>High Contrast</span><strong>Off</strong><i>‹</i><i>›</i></button>
-                <button class="option-row toggle-row"><span>Hold to Sprint</span><strong>Off</strong><b class="switch"><em></em></b></button>
-                <button class="option-row toggle-row"><span>Reduce Motion</span><strong>Off</strong><b class="switch"><em></em></b></button>
-              </article>
-            </div>
-            <div class="settings-footer"><span><b>18</b> / 70</span><span>SELECT&nbsp; <kbd>ENTER</kbd></span><span>BACK&nbsp; <kbd>ESC</kbd></span></div>
-          </div>
-        </section>
-
-        <section class="page gallery-page" data-view="gallery">
-          <p class="eyebrow">LEONIDA COLLECTION</p><h1>GALLERY</h1>
-          <div class="gallery-grid">
-            <figure><img src="images.jpg" alt="Grand Theft Auto VI art" /><figcaption>Vice City</figcaption></figure>
-            <figure><img src="images (1).jpg" alt="Grand Theft Auto VI art" /><figcaption>Leonida</figcaption></figure>
-            <figure><img src="Official_Cover_Art_landscape.jpg" alt="Grand Theft Auto VI cover art" /><figcaption>Official Cover Art</figcaption></figure>
-          </div>
-        </section>
-      </section>
-    </main>
-    <script src="https://www.youtube.com/iframe_api"></script>
-    <script src="app.js"></script>
-  </body>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#45274f">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>Grand Theft Auto VI · Settings</title>
+  <link rel="preload" as="image" href="Official_Cover_Art_landscape.jpg">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main>
+    <section id="intro" aria-label="Grand Theft Auto VI intro">
+      <div id="film"></div>
+      <button id="cover" aria-label="Start the intro with sound"><img src="Official_Cover_Art_landscape.jpg" alt="Grand Theft Auto VI cover art"></button>
+      <div id="notice" hidden>
+        <h1 id="message"></h1>
+        <div class="actions"><button id="retry">Play intro</button><a href="https://youtu.be/OEuYdv4-yqI" target="_blank" rel="noopener">Watch on YouTube</a><button data-open="settings">Enter settings</button></div>
+      </div>
+      <button id="skip" data-open="settings">Skip intro <i>×</i></button>
+    </section>
+    <section id="settings" class="scene palms" aria-label="Settings" hidden>
+      <header><h1>Settings</h1><nav aria-label="Settings categories"><button id="prevTab" class="shoulder" aria-label="Previous category">L1</button><div id="tabs"></div><button id="nextTab" class="shoulder" aria-label="Next category">R1</button></nav></header>
+      <div class="workspace"><div id="list" role="region" aria-label="Settings list"></div>
+        <aside id="detail" aria-live="polite"><h2 id="detailTitle"></h2><p id="detailText"></p><div id="preview"></div></aside>
+      </div>
+      <p class="count" id="count"></p>
+      <footer><button id="resetAll">Restore all <i>△</i></button><button id="resetOne">Restore default <i>□</i></button><button data-open="home">Back <i>○</i></button></footer>
+    </section>
+    <section id="home" class="scene pool" aria-label="Main menu" hidden>
+      <div class="menu-box"><h1>Main menu</h1><div class="stack"><button data-open="settings">Settings</button><button data-open="setup">Initial setup</button><button data-open="gallery">Gallery</button><button id="replay">Replay intro</button></div></div>
+    </section>
+    <section id="setup" class="scene setup" aria-label="UI text size setup" hidden>
+      <div class="setup-box"><h1>UI text size</h1><div class="stepper"><button id="smaller" aria-label="Smaller text">‹</button><span id="size"></span><button id="larger" aria-label="Larger text">›</button></div><div id="dots" aria-hidden="true"></div></div>
+      <p class="sample">Some text is larger in size.</p><footer><button data-open="finish">Continue <i>×</i></button><button data-open="home">Back <i>○</i></button></footer>
+    </section>
+    <section id="finish" class="scene pool" aria-label="Finish setup" hidden>
+      <div class="finish-box"><h1>Finish setup?</h1><p>The <b>default controls</b> for GTAVI now use <kbd>L3</kbd> to run and sprint, but can be changed at any time.</p><p>The UI and gameplay are also <b>highly customizable</b> to suit your preferences.</p><p>Explore settings before you begin, or press <i>×</i> to continue.</p></div>
+      <footer><button data-open="settings">Settings</button><button data-open="home">Continue <i>×</i></button><button data-open="setup">Back <i>○</i></button></footer>
+    </section>
+    <section id="gallery" class="scene palms" aria-label="Gallery" hidden>
+      <header><h1>Gallery</h1></header><figure><img id="galleryImage" alt=""><figcaption id="caption"></figcaption></figure>
+      <footer><button id="previousImage">Previous <i>‹</i></button><button id="nextImage">Next <i>›</i></button><button data-open="home">Back <i>○</i></button></footer>
+    </section>
+  </main>
+  <dialog id="confirm"><h2>Restore all settings?</h2><p>Return every category to its default values.</p><form method="dialog" class="actions"><button value="cancel" autofocus>Cancel</button><button value="restore">Restore all</button></form></dialog>
+  <script src="settings-data.js"></script><script src="intro.js"></script><script src="app.js"></script>
+</body>
 </html>
