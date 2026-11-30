@@ -1,10 +1,23 @@
 const intro = (() => {
-  const VIDEO_ID = 'WY4IaylJXvA';
-  const END_AT_SECONDS = 5 * 60 + 16;
-  const scene = document.getElementById('intro');
-  const cover = document.getElementById('cover');
-  const film = document.getElementById('film');
-  let apiRequest, player, timer, cutoffTimer, attempt = 0, running = false, withSound = false;
+  const stages = {
+    first: {
+      scene: document.getElementById('intro'),
+      cover: document.getElementById('cover'),
+      film: document.getElementById('film'),
+      videoId: 'OEuYdv4-yqI',
+      cutoff: 'end',
+      next: 'setup',
+    },
+    completion: {
+      scene: document.getElementById('completion'),
+      cover: document.getElementById('completionCover'),
+      film: document.getElementById('completionFilm'),
+      videoId: 'WY4IaylJXvA',
+      cutoff: 5 * 60 + 16,
+      next: 'home',
+    },
+  };
+  let apiRequest, player, timer, cutoffTimer, attempt = 0, running = false, current;
 
   function loadAPI() {
     if (window.YT?.Player) return Promise.resolve(window.YT);
@@ -26,57 +39,57 @@ const intro = (() => {
     clearTimeout(timer);
     clearInterval(cutoffTimer);
     if (player) { player.destroy(); player = null; }
-    film.replaceChildren();
+    current?.film.replaceChildren();
   }
 
-  function showMainMenu(id) {
-    if (id !== attempt) return;
+  function moveOn(id) {
+    if (id !== attempt || !current) return;
     if (player) player.stopVideo();
-    openScene('home');
+    openScene(current.next);
   }
 
   function watchCutoff(id) {
+    if (!current.cutoff) return;
     clearInterval(cutoffTimer);
     cutoffTimer = setInterval(() => {
       if (id !== attempt || !player) return;
-      if (player.getCurrentTime() >= END_AT_SECONDS) showMainMenu(id);
+      const cutoff = current.cutoff === 'end' ? player.getDuration() - 0.25 : current.cutoff;
+      if (cutoff > 0 && player.getCurrentTime() >= cutoff) moveOn(id);
     }, 100);
   }
 
   function reveal() {
-    cover.hidden = true;
-    scene.classList.add('playing');
+    current.cover.hidden = true;
+    current.scene.classList.add('playing');
   }
 
-  async function start(sound) {
+  async function start(withSound) {
     stop();
     const id = attempt;
     running = true;
-    withSound = sound;
     try {
       const yt = await loadAPI();
       if (id !== attempt) return;
       const mount = document.createElement('div');
-      film.replaceChildren(mount);
+      current.film.replaceChildren(mount);
       const playerVars = { autoplay: 0, controls: 0, disablekb: 1, fs: 0, iv_load_policy: 3, modestbranding: 1, playsinline: 1, rel: 0, vq: 'hd1080' };
       if (location.protocol !== 'file:') playerVars.origin = location.origin;
       player = new yt.Player(mount, {
-        host: 'https://www.youtube.com', width: '100%', height: '100%', videoId: VIDEO_ID,
-        playerVars,
+        host: 'https://www.youtube.com', width: '100%', height: '100%', videoId: current.videoId, playerVars,
         events: {
           onReady(event) {
             if (id !== attempt) return;
             event.target.setPlaybackQuality('hd1080');
             event.target.setVolume(getValue('Master Volume'));
-            const iframe = event.target.getIframe();
-            if (iframe) { iframe.title = 'Setup completion video'; iframe.tabIndex = -1; }
             if (withSound) event.target.unMute(); else event.target.mute();
+            const iframe = event.target.getIframe();
+            if (iframe) { iframe.title = 'Grand Theft Auto VI video'; iframe.tabIndex = -1; }
             event.target.playVideo();
           },
           onStateChange(event) {
             if (id !== attempt) return;
             if (event.data === yt.PlayerState.PLAYING) { reveal(); watchCutoff(id); }
-            if (event.data === yt.PlayerState.ENDED) showMainMenu(id);
+            if (event.data === yt.PlayerState.ENDED) moveOn(id);
           },
           onAutoplayBlocked: () => { if (id === attempt) running = false; },
           onError: () => { if (id === attempt) running = false; },
@@ -85,17 +98,18 @@ const intro = (() => {
     } catch { if (id === attempt) running = false; }
   }
 
-  async function show() {
+  async function show(stageName) {
     stop();
+    current = stages[stageName];
     const id = attempt;
-    scene.classList.remove('playing');
-    cover.hidden = false;
-    loadAPI().catch(() => {}); // Begins loading YouTube while cover art is still visible.
-    await cover.querySelector('img').decode().catch(() => {});
+    current.scene.classList.remove('playing');
+    current.cover.hidden = false;
+    loadAPI().catch(() => {}); // Loads YouTube while the artwork is on screen.
+    await current.cover.querySelector('img').decode().catch(() => {});
     if (id === attempt) timer = setTimeout(() => start(false), 1000);
   }
 
-  cover.onclick = () => {
+  stages.first.cover.onclick = () => {
     if (!running) start(true);
     else player?.unMute?.();
   };

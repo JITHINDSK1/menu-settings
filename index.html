@@ -15,6 +15,10 @@
       <div id="film"></div>
       <button id="cover" aria-label="Start the intro with sound"><img src="Official_Cover_Art_landscape.jpg" alt="Grand Theft Auto VI cover art"></button>
     </section>
+    <section id="completion" aria-label="Setup completion video" hidden>
+      <div id="completionFilm"></div>
+      <div id="completionCover" aria-hidden="true"><img src="Official_Cover_Art_landscape.jpg" alt=""></div>
+    </section>
     <section id="settings" class="scene palms" aria-label="Settings" hidden>
       <header><h1>Settings</h1><nav aria-label="Settings categories"><button id="prevTab" class="shoulder" aria-label="Previous category">L1</button><div id="tabs"></div><button id="nextTab" class="shoulder" aria-label="Next category">R1</button></nav></header>
       <div class="workspace"><div id="list" role="region" aria-label="Settings list"></div>
@@ -32,7 +36,7 @@
     </section>
     <section id="finish" class="scene pool" aria-label="Finish setup" hidden>
       <div class="finish-box"><h1>Finish setup?</h1><p>The <b>default controls</b> for GTAVI now use <kbd>L3</kbd> to run and sprint, but can be changed at any time.</p><p>The UI and gameplay are also <b>highly customizable</b> to suit your preferences.</p><p>Explore settings before you begin, or press <i>×</i> to continue.</p></div>
-      <footer><button data-open="settings">Settings</button><button data-open="intro">Continue <i>×</i></button><button data-open="setup">Back <i>○</i></button></footer>
+      <footer><button data-open="settings">Settings</button><button data-open="completion">Continue <i>×</i></button><button data-open="setup">Back <i>○</i></button></footer>
     </section>
     <section id="gallery" class="scene palms" aria-label="Gallery" hidden>
       <header><h1>Gallery</h1></header><figure><img id="galleryImage" alt=""><figcaption id="caption"></figcaption></figure>

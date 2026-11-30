@@ -5,7 +5,7 @@ const definitions = new Map(allRows.map(row => [row.label, row]));
 const storageKey = 'leonida-menu.settings.v1';
 let saved;
 try { saved = JSON.parse(localStorage.getItem(storageKey)) || {}; } catch { saved = {}; }
-let category = 'Controller', selected = 'Horizontal Aim Sensitivity', scene = 'setup', galleryIndex = 0;
+let category = 'Controller', selected = 'Horizontal Aim Sensitivity', scene = 'intro', galleryIndex = 0;
 let audio;
 const list = $('list');
 
@@ -45,10 +45,11 @@ function tick() {
 }
 function rows() { return Object.values(categories[category]).flat(); }
 function openScene(next) {
-  if (scene === 'intro') intro.stop();
+  if (scene === 'intro' || scene === 'completion') intro.stop();
   scene = next;
   document.querySelectorAll('main > section').forEach(el => { el.hidden = el.id !== next; });
-  if (next === 'intro') return intro.show();
+  if (next === 'intro') return intro.show('first');
+  if (next === 'completion') return intro.show('completion');
   if (next === 'settings') { renderCategory(); focusRow(); }
   else if (next === 'setup') { updateSetup(); $('larger').focus(); }
   else if (next === 'gallery') { updateGallery(); $('nextImage').focus(); }
@@ -248,7 +249,7 @@ document.addEventListener('keydown', event => {
   const key = event.key;
   if (key === 'Escape') {
     event.preventDefault();
-    return openScene(({intro:'settings', settings:'home', home:'settings', setup:'home', finish:'setup', gallery:'home'})[scene]);
+    return openScene(({intro:'settings', completion:'home', settings:'home', home:'settings', setup:'home', finish:'setup', gallery:'home'})[scene]);
   }
   if (scene === 'settings') {
     if (['q','e','PageUp','PageDown'].includes(key)) { event.preventDefault(); return tabStep(key === 'q' || key === 'PageUp' ? -1 : 1); }
@@ -267,4 +268,4 @@ document.addEventListener('keydown', event => {
   }
 });
 persist();
-openScene('setup');
+intro.show('first');
