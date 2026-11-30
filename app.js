@@ -5,7 +5,7 @@ const definitions = new Map(allRows.map(row => [row.label, row]));
 const storageKey = 'leonida-menu.settings.v1';
 let saved;
 try { saved = JSON.parse(localStorage.getItem(storageKey)) || {}; } catch { saved = {}; }
-let category = 'Controller', selected = 'Horizontal Aim Sensitivity', scene = 'intro', galleryIndex = 0;
+let category = 'Controller', selected = 'Horizontal Aim Sensitivity', scene = 'setup', galleryIndex = 0;
 let audio;
 const list = $('list');
 
@@ -189,7 +189,6 @@ for (const name of names) {
 document.querySelectorAll('[data-open]').forEach(btn => btn.onclick = () => openScene(btn.dataset.open));
 $('prevTab').onclick = () => tabStep(-1); $('nextTab').onclick = () => tabStep(1);
 $('previousImage').onclick = () => moveImage(-1); $('nextImage').onclick = () => moveImage(1);
-$('replay').onclick = () => openScene('intro');
 $('larger').onclick = () => change(definitions.get('UI Text Size'), 1);
 $('smaller').onclick = () => change(definitions.get('UI Text Size'), -1);
 $('resetOne').onclick = () => { const row = definitions.get(selected); change(row, 0, row.initial); focusRow(); };
@@ -235,4 +234,4 @@ document.addEventListener('keydown', event => {
   }
 });
 persist();
-intro.show();
+openScene('setup');
