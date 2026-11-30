@@ -35,10 +35,14 @@ function tick() {
 }
 function rows() { return Object.values(categories[category]).flat(); }
 function openScene(next) {
-  if (scene === 'intro') intro.stop();
+  if (scene === 'settings' && next === 'home' && intro.suspended) next = 'intro';
+  if (scene === 'intro') {
+    if (next === 'settings') intro.pause();
+    else intro.stop();
+  }
   scene = next;
   document.querySelectorAll('main > section').forEach(el => { el.hidden = el.id !== next; });
-  if (next === 'intro') return intro.show();
+  if (next === 'intro') return intro.suspended ? intro.resume() : intro.show();
   if (next === 'settings') { renderCategory(); focusRow(); }
   else if (next === 'setup') { updateSetup(); $('larger').focus(); }
   else if (next === 'gallery') { updateGallery(); $('nextImage').focus(); }
