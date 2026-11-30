@@ -2,10 +2,8 @@ const intro = (() => {
   const scene = document.getElementById('intro');
   const cover = document.getElementById('cover');
   const film = document.getElementById('film');
-  const notice = document.getElementById('notice');
-  const retry = document.getElementById('retry');
   let apiRequest, player, localVideo, running = false, withSound = false;
-  let attempt = 0, timer, watchdog, resumeAt = 0;
+  let attempt = 0, timer, watchdog, endWatcher, resumeAt = 0;
 
   function loadAPI() {
     if (window.YT?.Player) return Promise.resolve(window.YT);
@@ -25,6 +23,7 @@ const intro = (() => {
     attempt++;
     clearTimeout(timer);
     clearTimeout(watchdog);
+    clearInterval(endWatcher);
     if (player) { player.destroy(); player = null; }
     if (localVideo) { localVideo.pause(); localVideo.removeAttribute('src'); localVideo.load(); localVideo = null; }
     film.replaceChildren();
@@ -33,9 +32,17 @@ const intro = (() => {
 
   function reveal() {
     cover.hidden = true;
-    notice.hidden = true;
     scene.classList.add('playing');
     clearTimeout(watchdog);
+  }
+
+  function watchForEnd(id) {
+    clearInterval(endWatcher);
+    endWatcher = setInterval(() => {
+      if (id !== attempt || !player) return;
+      const duration = player.getDuration();
+      if (duration && player.getCurrentTime() >= duration - 0.25) openScene('settings');
+    }, 120);
   }
 
   function fallback(id) {
@@ -56,16 +63,9 @@ const intro = (() => {
     video.onloadedmetadata = () => { if (resumeAt > 0 && resumeAt < video.duration) video.currentTime = resumeAt; };
     video.onplaying = () => { if (localId === attempt) reveal(); };
     video.onended = () => { if (localId === attempt) openScene('settings'); };
-    function prompt(message) {
-      if (localId !== attempt) return;
-      scene.classList.remove('playing');
-      cover.hidden = true;
-      notice.hidden = false;
-      document.getElementById('message').textContent = message;
-      retry.focus();
-    }
-    video.onerror = () => prompt('The intro could not load');
-    video.play().catch(() => prompt('Press play to start the intro'));
+    // The cover stays in place if even the local fallback cannot play. No video UI is exposed.
+    video.onerror = () => { if (localId === attempt) running = false; };
+    video.play().catch(() => { if (localId === attempt) running = false; });
   }
 
   async function start(sound) {
@@ -73,7 +73,6 @@ const intro = (() => {
     const id = attempt;
     running = true;
     withSound = sound;
-    notice.hidden = true;
     if (location.protocol === 'file:') return fallback(id);
     watchdog = setTimeout(() => fallback(id), 6500);
     try {
@@ -83,17 +82,18 @@ const intro = (() => {
       film.replaceChildren(mount);
       player = new yt.Player(mount, {
         host: 'https://www.youtube.com', width: '100%', height: '100%', videoId: 'OEuYdv4-yqI',
-        playerVars: { origin: location.origin, autoplay: 0, controls: 0, fs: 0, disablekb: 1, playsinline: 1, rel: 0 },
+        playerVars: { origin: location.origin, autoplay: 0, controls: 0, fs: 0, disablekb: 1, playsinline: 1, rel: 0, vq: 'hd1080' },
         events: {
           onReady(event) {
             if (id !== attempt) return;
             event.target.setVolume(getValue('Master Volume'));
+            event.target.setPlaybackQuality('hd1080');
             if (withSound) event.target.unMute(); else event.target.mute();
             event.target.playVideo();
           },
           onStateChange(event) {
             if (id !== attempt) return;
-            if (event.data === yt.PlayerState.PLAYING) reveal();
+            if (event.data === yt.PlayerState.PLAYING) { reveal(); watchForEnd(id); }
             if (event.data === yt.PlayerState.ENDED) openScene('settings');
             if (event.data === yt.PlayerState.BUFFERING) {
               clearTimeout(watchdog);
@@ -113,12 +113,10 @@ const intro = (() => {
     const id = attempt;
     scene.classList.remove('playing');
     cover.hidden = false;
-    notice.hidden = true;
     if (location.protocol !== 'file:') loadAPI().catch(() => {});
     await cover.querySelector('img').decode().catch(() => {});
     if (id === attempt) timer = setTimeout(() => start(false), 2200);
   }
   cover.onclick = () => { if (!running) start(true); else { withSound = true; player?.unMute?.(); if (localVideo) localVideo.muted = false; } };
-  retry.onclick = () => start(true);
   return { show, stop };
 })();
