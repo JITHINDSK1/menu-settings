@@ -9,6 +9,16 @@ let category = 'Controller', selected = 'Horizontal Aim Sensitivity', scene = 'i
 let audio;
 const list = $('list');
 
+// Button centers in the supplied 1400 × 788 front view. The shoulder
+// triggers share the top edge because they sit behind the bumpers.
+const buttonCenters = {
+  '▭': [700, 270], '☰': [832, 251],
+  L1: [548, 219], L2: [515, 218], R1: [852, 219], R2: [885, 218],
+  '↑': [524, 274], '←': [494, 305], '↓': [524, 337], '→': [553, 305],
+  L: [601, 367], L3: [601, 367], R: [797, 367], R3: [797, 367],
+  '△': [876, 260], '□': [835, 304], '○': [917, 304], '×': [875, 345]
+};
+
 function getValue(label) {
   const row = definitions.get(label);
   const value = saved[label];
@@ -123,7 +133,18 @@ function select(label) {
   if (category === 'Control Scheme') {
     const mode = getValue('Control preview');
     $('detailTitle').textContent = labelValue(definitions.get('Control preview'));
-    const img = el('img'); img.src = 'assets/controller.webp'; img.alt = 'DualSense wireless controller';
+    const art = $('controller-art').content.firstElementChild.cloneNode(true);
+    const marker = art.querySelector('.button-marker');
+    let pinnedBinding;
+    function highlight(button) {
+      preview.querySelector('.binding.highlighted')?.classList.remove('highlighted');
+      marker.setAttribute('visibility', button ? 'visible' : 'hidden');
+      if (!button) return;
+      button.classList.add('highlighted');
+      const [x, y] = buttonCenters[button.dataset.key];
+      marker.setAttribute('cx', x);
+      marker.setAttribute('cy', y);
+    }
     const run = ['L3', '×', 'R1'][getValue('Layout')];
     const bindings = [
       [['▭','Map'],['L1','Loadout'],['L2','Aim / Interact'],['↑','Phone'],['←','Radio Menu'],['↓','Quick Navigation'],['→','Partner Menu'],['L','Move'],
@@ -136,12 +157,24 @@ function select(label) {
     const legend = entries => {
       const column = el('div', 'bindings');
       for (const [key, action] of entries) {
-        const line = el('div'); line.append(el('kbd', '', key), el('span', '', action)); column.append(line);
+        const button = el('button', 'binding');
+        button.dataset.key = key;
+        button.setAttribute('aria-pressed', 'false');
+        button.append(el('kbd', '', key), el('span', '', action));
+        button.onpointerenter = button.onfocus = () => highlight(button);
+        button.onpointerleave = button.onblur = () => highlight(pinnedBinding);
+        button.onclick = () => {
+          pinnedBinding?.setAttribute('aria-pressed', 'false');
+          pinnedBinding = pinnedBinding === button ? null : button;
+          button.setAttribute('aria-pressed', String(pinnedBinding === button));
+          highlight(pinnedBinding);
+        };
+        column.append(button);
       }
       return column;
     };
     const split = mode === 0 ? 8 : 2;
-    preview.append(legend(bindings.slice(0, split)), img, legend(bindings.slice(split)));
+    preview.append(legend(bindings.slice(0, split)), art, legend(bindings.slice(split)));
   } else if (category === 'UI' && categories.UI['Subtitles & Captions'].some(item => item.label === label) && getValue('Subtitles')) {
     const caption = el('span', 'subtitle', (getValue('Speaker Names') ? 'Lucia: ' : '') + 'This is a subtitle.');
     caption.style.fontSize = [0.9, 1.05, 1.2][getValue('Size')] + 'em';
