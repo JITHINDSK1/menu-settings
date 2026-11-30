@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#45274f">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>Grand Theft Auto VI · Settings</title>
+  <link rel="preload" as="image" href="Official_Cover_Art_landscape.jpg">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main>
+    <section id="intro" aria-label="Grand Theft Auto VI intro">
+      <div id="film"></div>
+      <button id="cover" aria-label="Start the intro with sound"><img src="Official_Cover_Art_landscape.jpg" alt="Grand Theft Auto VI cover art"></button>
+      <div id="notice" hidden>
+        <h1 id="message"></h1>
+        <div class="actions"><button id="retry">Play intro</button><a href="https://youtu.be/OEuYdv4-yqI" target="_blank" rel="noopener">Watch on YouTube</a><button data-open="settings">Enter settings</button></div>
+      </div>
+      <button id="skip" data-open="settings">Skip intro <i>×</i></button>
+    </section>
+    <section id="settings" class="scene palms" aria-label="Settings" hidden>
+      <header><h1>Settings</h1><nav aria-label="Settings categories"><button id="prevTab" class="shoulder" aria-label="Previous category">L1</button><div id="tabs"></div><button id="nextTab" class="shoulder" aria-label="Next category">R1</button></nav></header>
+      <div class="workspace"><div id="list" role="region" aria-label="Settings list"></div>
+        <aside id="detail" aria-live="polite"><h2 id="detailTitle"></h2><p id="detailText"></p><div id="preview"></div></aside>
+      </div>
+      <p class="count" id="count"></p>
+      <footer><button id="resetAll">Restore all <i>△</i></button><button id="resetOne">Restore default <i>□</i></button><button data-open="home">Back <i>○</i></button></footer>
+    </section>
+    <section id="home" class="scene pool" aria-label="Main menu" hidden>
+      <div class="menu-box"><h1>Main menu</h1><div class="stack"><button data-open="settings">Settings</button><button data-open="setup">Initial setup</button><button data-open="gallery">Gallery</button><button id="replay">Replay intro</button></div></div>
+    </section>
+    <section id="setup" class="scene setup" aria-label="UI text size setup" hidden>
+      <div class="setup-box"><h1>UI text size</h1><div class="stepper"><button id="smaller" aria-label="Smaller text">‹</button><span id="size"></span><button id="larger" aria-label="Larger text">›</button></div><div id="dots" aria-hidden="true"></div></div>
+      <p class="sample">Some text is larger in size.</p><footer><button data-open="finish">Continue <i>×</i></button><button data-open="home">Back <i>○</i></button></footer>
+    </section>
+    <section id="finish" class="scene pool" aria-label="Finish setup" hidden>
+      <div class="finish-box"><h1>Finish setup?</h1><p>The <b>default controls</b> for GTAVI now use <kbd>L3</kbd> to run and sprint, but can be changed at any time.</p><p>The UI and gameplay are also <b>highly customizable</b> to suit your preferences.</p><p>Explore settings before you begin, or press <i>×</i> to continue.</p></div>
+      <footer><button data-open="settings">Settings</button><button data-open="home">Continue <i>×</i></button><button data-open="setup">Back <i>○</i></button></footer>
+    </section>
+    <section id="gallery" class="scene palms" aria-label="Gallery" hidden>
+      <header><h1>Gallery</h1></header><figure><img id="galleryImage" alt=""><figcaption id="caption"></figcaption></figure>
+      <footer><button id="previousImage">Previous <i>‹</i></button><button id="nextImage">Next <i>›</i></button><button data-open="home">Back <i>○</i></button></footer>
+    </section>
+  </main>
+  <dialog id="confirm"><h2>Restore all settings?</h2><p>Return every category to its default values.</p><form method="dialog" class="actions"><button value="cancel" autofocus>Cancel</button><button value="restore">Restore all</button></form></dialog>
+  <script src="settings-data.js"></script><script src="intro.js"></script><script src="app.js"></script>
+</body>
+</html>
