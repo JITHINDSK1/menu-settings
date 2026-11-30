@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#08070f" />
+    <title>Grand Theft Auto VI — Settings</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main id="app">
+      <section class="splash" id="splash" aria-label="Grand Theft Auto VI intro">
+        <img src="Official_Cover_Art_landscape.jpg" alt="Grand Theft Auto VI cover art" />
+        <div class="splash-shade"></div>
+        <div class="splash-copy">
+          <p class="eyebrow">Rockstar Games presents</p>
+          <h1><span>grand</span><span>theft</span><span>auto</span><em>VI</em></h1>
+          <button id="skipIntro" class="text-button">Skip intro <span>↵</span></button>
+        </div>
+        <div class="loading"><i></i><span>Loading Vice City</span></div>
+      </section>
+
+      <section class="trailer hidden" id="trailer" aria-label="Official trailer">
+        <div class="trailer-top"><span>GRAND THEFT AUTO VI</span><button id="skipTrailer" class="text-button">Enter menu <span>↵</span></button></div>
+        <iframe id="trailerFrame" title="Grand Theft Auto VI trailer" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+        <div class="trailer-fallback"><button id="playTrailer" class="primary-button">Play trailer</button><p>Video playback starts in HD when available.</p></div>
+      </section>
+
+      <section class="menu hidden" id="menu" aria-label="Grand Theft Auto VI menu">
+        <div class="art-panel" id="artPanel" aria-hidden="true"></div>
+        <header class="topbar">
+          <button class="brand" data-page="home" aria-label="Go to home"><span>grand theft auto</span><b>VI</b></button>
+          <nav aria-label="Main navigation">
+            <button class="nav-button active" data-page="home">HOME</button>
+            <button class="nav-button" data-page="settings">SETTINGS</button>
+            <button class="nav-button" data-page="gallery">GALLERY</button>
+          </nav>
+          <button class="sound-button" id="soundButton" aria-label="Toggle interface sound">◖</button>
+        </header>
+
+        <section class="page home-page active" data-view="home">
+          <p class="eyebrow">Welcome to Leonida</p>
+          <h2>THE CITY<br />IS YOURS</h2>
+          <p class="intro-copy">Adjust your experience, explore the story, and get ready to head back to Vice City.</p>
+          <div class="home-actions">
+            <button class="primary-button" data-page="settings">Open settings <span>→</span></button>
+            <button class="outline-button" id="watchAgain">Watch trailer</button>
+          </div>
+          <p class="key-tip"><kbd>↑</kbd><kbd>↓</kbd> navigate <span></span><kbd>ENTER</kbd> select</p>
+        </section>
+
+        <section class="page settings-page" data-view="settings">
+          <div class="settings-heading"><p class="eyebrow">Options</p><h2>SETTINGS</h2><p>Fine-tune your Vice City experience.</p></div>
+          <div class="settings-layout">
+            <aside class="settings-nav" aria-label="Settings categories">
+              <button class="settings-tab active" data-settings="gameplay"><span>01</span> GAMEPLAY</button>
+              <button class="settings-tab" data-settings="controls"><span>02</span> CONTROLLER</button>
+              <button class="settings-tab" data-settings="display"><span>03</span> DISPLAY</button>
+              <button class="settings-tab" data-settings="accessibility"><span>04</span> ACCESSIBILITY</button>
+            </aside>
+            <div class="settings-content">
+              <article class="settings-pane active" data-settings-pane="gameplay">
+                <div class="setting-hero hero-navigation"><img src="gta-6-settings-navigation.webp" alt="GTA 6 settings navigation" /><div><p>Gameplay</p><h3>MAKE IT YOURS</h3></div></div>
+                <div class="setting-row"><div><strong>Navigation assistance</strong><small>Show route hints while driving</small></div><button class="toggle on" aria-pressed="true"><i></i></button></div>
+                <div class="setting-row"><div><strong>Sprint input</strong><small>Choose how your character sprints</small></div><button class="choice" data-choice="Hold">Hold <span>⌄</span></button></div>
+                <div class="setting-row"><div><strong>Weapon wheel slow motion</strong><small>Slow time while selecting a weapon</small></div><button class="toggle on" aria-pressed="true"><i></i></button></div>
+              </article>
+              <article class="settings-pane" data-settings-pane="controls">
+                <div class="setting-hero hero-controller"><img src="controller-settings-gta-6.avif" alt="Controller settings" /><div><p>Controller</p><h3>IN CONTROL</h3></div></div>
+                <div class="setting-row"><div><strong>Controller layout</strong><small>Classic</small></div><button class="choice" data-choice="Classic">Classic <span>⌄</span></button></div>
+                <div class="setting-row"><div><strong>Look dead zone</strong><small>8%</small></div><input class="range" aria-label="Look dead zone" type="range" min="0" max="25" value="8" /></div>
+                <div class="setting-row"><div><strong>Vibration</strong><small>Enable controller vibration</small></div><button class="toggle on" aria-pressed="true"><i></i></button></div>
+                <figure class="setting-reference"><img src="gta-6-deadzone-drift-1.avif" alt="Dead zone adjustment preview" /><figcaption>Fine tune stick response to prevent drift.</figcaption></figure>
+              </article>
+              <article class="settings-pane" data-settings-pane="display">
+                <div class="setting-hero hero-display"><img src="gta-6-settings-subtitles.webp" alt="GTA 6 subtitle settings" /><div><p>Display</p><h3>SEE THE DETAILS</h3></div></div>
+                <div class="setting-row"><div><strong>Subtitles</strong><small>Show dialogue subtitles</small></div><button class="toggle on" aria-pressed="true"><i></i></button></div>
+                <div class="setting-row"><div><strong>Brightness</strong><small>55%</small></div><input class="range" aria-label="Brightness" type="range" min="0" max="100" value="55" /></div>
+                <div class="setting-row"><div><strong>HUD</strong><small>Show heads-up display</small></div><button class="toggle on" aria-pressed="true"><i></i></button></div>
+              </article>
+              <article class="settings-pane" data-settings-pane="accessibility">
+                <div class="setting-hero hero-accessibility"><img src="gta-6-setup-text-size.webp" alt="Text size setup" /><div><p>Accessibility</p><h3>PLAY YOUR WAY</h3></div></div>
+                <div class="setting-row"><div><strong>Text size</strong><small>Large</small></div><button class="choice" data-choice="Large">Large <span>⌄</span></button></div>
+                <div class="setting-row"><div><strong>Hold to sprint</strong><small>Configure left stick click</small></div><button class="toggle" aria-pressed="false"><i></i></button></div>
+                <figure class="setting-reference side-reference"><img src="gta-6-setup-sprint-l3.webp" alt="Sprint setup using L3" /><figcaption>Customize sprint controls before you play.</figcaption></figure>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <section class="page gallery-page" data-view="gallery">
+          <div class="settings-heading"><p class="eyebrow">Vice City postcard collection</p><h2>GALLERY</h2><p>Art from the next chapter of Grand Theft Auto.</p></div>
+          <div class="gallery-grid">
+            <figure class="gallery-card tall"><img src="images.jpg" alt="Grand Theft Auto VI character art" /><figcaption>Vice City Nights</figcaption></figure>
+            <figure class="gallery-card"><img src="images (1).jpg" alt="Grand Theft Auto VI world art" /><figcaption>Leonida Life</figcaption></figure>
+            <figure class="gallery-card wide"><img src="Official_Cover_Art_landscape.jpg" alt="Grand Theft Auto VI official cover art" /><figcaption>Official Cover Art</figcaption></figure>
+          </div>
+        </section>
+        <footer><span>© 2026 Rockstar Games</span><span>Press <kbd>ESC</kbd> to return</span></footer>
+      </section>
+    </main>
+    <script src="app.js"></script>
+  </body>
+</html>
